@@ -66,10 +66,22 @@ const createApp = () => {
     });
   });
 
+  app.get("/health", (req, res) => {
+    res.status(200).json({
+      success: true,
+      service: "Vethathiri Yoga Centre API",
+      status: "healthy",
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   // API routes
   app.use("/api/auth", authRoutes);
   app.use("/api/courses", courseRoutes);
   app.use("/api/students", studentRoutes);
+  app.use("/auth", authRoutes);
+  app.use("/courses", courseRoutes);
+  app.use("/students", studentRoutes);
 
   // Fallbacks
   app.use(notFoundHandler);
