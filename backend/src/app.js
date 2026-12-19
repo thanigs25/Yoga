@@ -2,7 +2,9 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
+const mongoose = require("mongoose");
 const { env } = require("./config/env");
+const { connectDB } = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const studentRoutes = require("./routes/studentRoutes");
@@ -37,6 +39,17 @@ const createApp = () => {
   // Request parsing with safe payload limit
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+
+  app.use(async (req, res, next) => {
+    try {
+      if (mongoose.connection.readyState !== 1) {
+        await connectDB(env.mongodbUri);
+      }
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
 
   // Logging
   if (env.nodeEnv !== "test") {
