@@ -1,8 +1,6 @@
 const { env, validateEnv } = require("./config/env");
 const { connectDB, disconnectDB } = require("./config/db");
-const appModule = require("./app");
-const createApp =
-  typeof appModule === "function" ? appModule.createApp : appModule.createApp;
+const { createApp } = require("./app");
 
 const startServer = async () => {
   try {

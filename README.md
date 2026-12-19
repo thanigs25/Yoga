@@ -79,7 +79,7 @@ Yoga Class/
 │   │   └── main.jsx
 │   ├── .env.example
 │   ├── index.html
-│   ├── vercel.json                   # SPA routing config for Vercel
+│   ├── vercel.json                   # SPA rewrites (only used if frontend/ is deployed on its own)
 │   └── vite.config.js
 └── README.md
 ```
@@ -142,23 +142,29 @@ Open `http://localhost:5173`. Vite proxies `/api` requests automatically to `htt
 
 ---
 
-## Deployment Guide
+## Deployment Guide (Vercel: frontend + backend in one project)
 
-### Backend (Render)
-1. Push this repository to GitHub.
-2. In Render, create a **New Blueprint** or **Web Service** pointing to `backend/` (uses `backend/render.yaml`).
-3. Set environment variables:
-   - `NODE_ENV=production`
+The whole app deploys as **one Vercel project** from the repository root:
+
+- `frontend/` is built with Vite and served as static files from `frontend/dist`.
+- `api/index.js` is a Vercel serverless function that runs the Express app in `backend/src/app.js`.
+- `vercel.json` sends `/api/*` to that function and every other path to `index.html` (React Router).
+
+Because the frontend and API share one domain, the frontend calls `/api` directly: no CORS setup and no `VITE_API_BASE_URL` needed.
+
+### Steps
+1. Push this repository to GitHub and import it in Vercel.
+2. In **Project Settings → General**, leave **Root Directory** empty (repository root) and **Framework Preset** as *Other*. The build and install commands come from `vercel.json`, so don't override them.
+3. In **Project Settings → Environment Variables**, add:
    - `MONGODB_URI=<your MongoDB Atlas URI>`
-   - `JWT_SECRET=<strong 32+ char secret>`
-   - `CLIENT_URL=https://<your-vercel-domain>.vercel.app`
-4. Run `npm run seed:admin` once (via Render Shell or locally against the Atlas DB) to create your admin login.
+   - `JWT_SECRET=<random secret, at least 32 characters>`
+   - `JWT_EXPIRES_IN=8h` (optional)
+   - `CLIENT_URL` is optional; only needed for extra origins such as a custom domain served from another host. The Vercel domains are allowed automatically.
+4. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0`. Vercel functions have no fixed IP addresses.
+5. Deploy, then check `https://<your-project>.vercel.app/api/health`.
+6. Run `npm run seed:admin` once from `backend/` on your machine, with `backend/.env` pointing at the same Atlas database, to create the admin login.
 
-### Frontend (Vercel)
-1. Import the GitHub repository into Vercel and set **Root Directory** to `frontend`.
-2. Set environment variable:
-   - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`
-3. Deploy. `frontend/vercel.json` handles React Router SPA rewrites automatically.
+> `backend/render.yaml` is kept only for anyone who wants to host the API on Render instead.
 
 ---
 

@@ -3,13 +3,24 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const parseOrigins = (value) => {
-  if (!value) {
-    return ["http://localhost:5173"];
-  }
-  return value
-    .split(",")
-    .map((origin) => origin.trim().replace(/\/$/, ""))
-    .filter(Boolean);
+  const origins = value
+    ? value
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/$/, ""))
+        .filter(Boolean)
+    : ["http://localhost:5173"];
+
+  // On Vercel, automatically trust the deployment's own URLs
+  // (production domain, branch URL and per-deployment preview URL).
+  [
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_URL,
+  ]
+    .filter(Boolean)
+    .forEach((host) => origins.push(`https://${host}`));
+
+  return [...new Set(origins)];
 };
 
 const env = {

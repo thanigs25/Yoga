@@ -1,20 +1,5 @@
-const mongoose = require("mongoose");
-const { env, validateEnv } = require("../backend/src/config/env");
-const { connectDB } = require("../backend/src/config/db");
-const { createApp } = require("../backend/src/app");
-
-let app;
-
-module.exports = async (req, res) => {
-  validateEnv();
-
-  if (mongoose.connection.readyState !== 1) {
-    await connectDB(env.mongodbUri);
-  }
-
-  if (!app) {
-    app = createApp();
-  }
-
-  return app(req, res);
-};
+// Vercel serverless entry point.
+// Every /api/* request is rewritten here (see vercel.json); Express keeps the
+// original URL, so the normal /api/... routes in backend/src/app.js match.
+// The MongoDB connection is opened lazily and cached by backend/src/config/db.js.
+module.exports = require("../backend/src/app");
