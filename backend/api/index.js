@@ -1,6 +1,6 @@
 const { validateEnv } = require("../src/config/env");
-const { createApp } = require("../src/app");
+const app = require("../src/app");
 
 validateEnv();
 
-module.exports = createApp();
+module.exports = app;
