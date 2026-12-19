@@ -1,0 +1,232 @@
+const Student = require("../models/Student");
+const { YOGA_COURSES } = require("../constants/courses");
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const createStudent = async (req, res, next) => {
+  try {
+    const {
+      fullName,
+      age,
+      gender,
+      mobileNumber,
+      email,
+      address,
+      yogaCourse,
+      registrationDate,
+    } = req.body;
+
+    // Public registrations always start as Active
+    const student = await Student.create({
+      fullName,
+      age,
+      gender,
+      mobileNumber,
+      email,
+      address,
+      yogaCourse,
+      registrationDate,
+      status: "Active",
+    });
+
+    return res.status(201).json({
+      success: true,
+      message:
+        "Registration completed successfully. Welcome to Vethathiri Yoga Centre!",
+      data: {
+        _id: student._id,
+        fullName: student.fullName,
+        yogaCourse: student.yogaCourse,
+        registrationDate: student.registrationDate,
+        status: student.status,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getAllStudents = async (req, res, next) => {
+  try {
+    const { search = "", status = "", course = "" } = req.query;
+    const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, Number.parseInt(req.query.limit || "20", 10) || 20)
+    );
+    const skip = (page - 1) * limit;
+
+    const filter = {};
+
+    if (search.trim()) {
+      const pattern = new RegExp(escapeRegex(search.trim()), "i");
+      filter.$or = [{ fullName: pattern }, { mobileNumber: pattern }];
+    }
+
+    if (status === "Active" || status === "Inactive") {
+      filter.status = status;
+    }
+
+    if (course.trim()) {
+      filter.yogaCourse = course.trim();
+    }
+
+    const [students, total] = await Promise.all([
+      Student.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Student.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: students,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getStudentById = async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id).lean();
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student record not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: student,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const updateStudent = async (req, res, next) => {
+  try {
+    const allowedFields = [
+      "fullName",
+      "age",
+      "gender",
+      "mobileNumber",
+      "email",
+      "address",
+      "yogaCourse",
+      "registrationDate",
+      "status",
+    ];
+
+    const updates = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    const updatedStudent = await Student.findByIdAndUpdate(
+      req.params.id,
+      updates,
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    ).lean();
+
+    if (!updatedStudent) {
+      return res.status(404).json({
+        success: false,
+        message: "Student record not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student details updated successfully.",
+      data: updatedStudent,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const deleteStudent = async (req, res, next) => {
+  try {
+    const deletedStudent = await Student.findByIdAndDelete(req.params.id).lean();
+    if (!deletedStudent) {
+      return res.status(404).json({
+        success: false,
+        message: "Student record not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student record deleted successfully.",
+      data: { _id: deletedStudent._id, fullName: deletedStudent.fullName },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const getDashboardStats = async (req, res, next) => {
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const [
+      totalStudents,
+      activeStudents,
+      newRegistrations,
+      courseBreakdown,
+      recentStudents,
+    ] = await Promise.all([
+      Student.countDocuments(),
+      Student.countDocuments({ status: "Active" }),
+      Student.countDocuments({ registrationDate: { $gte: thirtyDaysAgo } }),
+      Student.aggregate([
+        { $group: { _id: "$yogaCourse", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]),
+      Student.find()
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .select("fullName mobileNumber yogaCourse registrationDate status")
+        .lean(),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        totalStudents,
+        activeStudents,
+        newRegistrations,
+        availableCourses: YOGA_COURSES.length,
+        courseBreakdown: courseBreakdown.map((item) => ({
+          course: item._id,
+          count: item.count,
+        })),
+        recentStudents,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent,
+  deleteStudent,
+  getDashboardStats,
+};
