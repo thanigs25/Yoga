@@ -27,6 +27,7 @@ const createStudent = async (req, res, next) => {
       yogaCourse,
       registrationDate,
       status: "Active",
+      feesPaid: false,
     });
 
     return res.status(201).json({
@@ -39,6 +40,7 @@ const createStudent = async (req, res, next) => {
         yogaCourse: student.yogaCourse,
         registrationDate: student.registrationDate,
         status: student.status,
+        feesPaid: student.feesPaid,
       },
     });
   } catch (error) {
@@ -122,6 +124,7 @@ const updateStudent = async (req, res, next) => {
       "yogaCourse",
       "registrationDate",
       "status",
+      "feesPaid",
     ];
 
     const updates = {};

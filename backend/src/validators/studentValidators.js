@@ -63,6 +63,11 @@ const createStudentValidator = [
     .optional()
     .isIn(["Active", "Inactive"])
     .withMessage("Status must be Active or Inactive"),
+  body("feesPaid")
+    .optional()
+    .isBoolean()
+    .withMessage("Fees paid must be true or false")
+    .toBoolean(),
 ];
 
 const updateStudentValidator = [
@@ -72,6 +77,11 @@ const updateStudentValidator = [
     .optional()
     .isIn(["Active", "Inactive"])
     .withMessage("Status must be Active or Inactive"),
+  body("feesPaid")
+    .optional()
+    .isBoolean()
+    .withMessage("Fees paid must be true or false")
+    .toBoolean(),
 ];
 
 module.exports = {

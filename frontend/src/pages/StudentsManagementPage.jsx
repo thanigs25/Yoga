@@ -36,7 +36,6 @@ export default function StudentsManagementPage() {
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -87,8 +86,6 @@ export default function StudentsManagementPage() {
         limit: 15,
       };
       if (debouncedSearch) params.search = debouncedSearch;
-      if (statusFilter) params.status = statusFilter;
-
       const response = await getStudentsRequest(params);
       setStudents(response.data || []);
       setPagination(
@@ -104,7 +101,7 @@ export default function StudentsManagementPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [debouncedSearch, page, statusFilter]);
+  }, [debouncedSearch, page]);
 
   useEffect(() => {
     fetchStudents();
@@ -247,28 +244,12 @@ export default function StudentsManagementPage() {
             />
           </div>
 
-          <select
-            className="field-control"
-            style={{ width: "auto", minWidth: "155px" }}
-            aria-label="Filter by status"
-            value={statusFilter}
-            onChange={(event) => {
-              setStatusFilter(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-
-          {(searchInput || statusFilter) && (
+          {searchInput && (
             <Button
               variant="secondary"
               size="sm"
               onClick={() => {
                 setSearchInput("");
-                setStatusFilter("");
                 setPage(1);
               }}
             >
@@ -300,6 +281,36 @@ export default function StudentsManagementPage() {
               onView={openViewModal}
               onEdit={openEditModal}
               onDelete={setDeleteTarget}
+              onFeesPaidChange={async (student, feesPaid) => {
+                try {
+                  await updateStudentRequest(student._id, {
+                    fullName: student.fullName,
+                    age: student.age,
+                    gender: student.gender,
+                    mobileNumber: student.mobileNumber,
+                    email: student.email,
+                    address: student.address,
+                    yogaCourse: student.yogaCourse,
+                    registrationDate: student.registrationDate,
+                    status: student.status || "Active",
+                    feesPaid,
+                  });
+                  setStudents((current) =>
+                    current.map((item) =>
+                      item._id === student._id ? { ...item, feesPaid } : item
+                    )
+                  );
+                  showToast(
+                    "success",
+                    `${student.fullName} marked as ${feesPaid ? "paid" : "not paid"}.`
+                  );
+                } catch (error) {
+                  showToast(
+                    "danger",
+                    extractApiError(error, "Unable to update fee payment.")
+                  );
+                }
+              }}
             />
 
             <div className="table-footer">

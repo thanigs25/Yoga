@@ -4,7 +4,7 @@ import Button from "../common/Button";
 import Input from "../common/Input";
 import Select from "../common/Select";
 import Textarea from "../common/Textarea";
-import { GENDER_OPTIONS, STATUS_OPTIONS } from "../../utils/constants";
+import { GENDER_OPTIONS } from "../../utils/constants";
 import { toDateInputValue } from "../../utils/formatters";
 import { validateStudentForm } from "../../utils/validators";
 
@@ -18,6 +18,7 @@ const buildInitialValues = (initialData) => ({
   yogaCourse: initialData?.yogaCourse || "",
   registrationDate: toDateInputValue(initialData?.registrationDate),
   status: initialData?.status || "Active",
+  feesPaid: Boolean(initialData?.feesPaid),
 });
 
 export default function StudentForm({
@@ -72,6 +73,7 @@ export default function StudentForm({
 
     if (!showStatusField) {
       delete payload.status;
+      delete payload.feesPaid;
     }
 
     onSubmit(payload);
@@ -185,16 +187,20 @@ export default function StudentForm({
         />
 
         {showStatusField && (
-          <Select
-            label="Enrollment Status"
-            name="status"
-            value={values.status}
-            onChange={handleChange}
-            options={STATUS_OPTIONS}
-            placeholder=""
-            required
-            error={errors.status}
-          />
+          <label className="fees-paid-edit-control">
+            <input
+              type="checkbox"
+              name="feesPaid"
+              checked={values.feesPaid}
+              onChange={(event) =>
+                setValues((prev) => ({
+                  ...prev,
+                  feesPaid: event.target.checked,
+                }))
+              }
+            />
+            <span>Fees Paid</span>
+          </label>
         )}
       </div>
 

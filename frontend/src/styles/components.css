@@ -1115,6 +1115,29 @@ textarea.field-control {
   gap: 4px;
 }
 
+.fees-paid-control,
+.fees-paid-edit-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--color-forest-800);
+  cursor: pointer;
+}
+
+.fees-paid-control input,
+.fees-paid-edit-control input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-forest-700);
+  cursor: pointer;
+}
+
+.fees-paid-edit-control {
+  align-self: center;
+  min-height: 42px;
+}
+
 .table-footer {
   display: flex;
   align-items: center;

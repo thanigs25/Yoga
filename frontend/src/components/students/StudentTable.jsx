@@ -1,8 +1,13 @@
 import { Eye, Pencil, Trash2 } from "lucide-react";
-import StatusBadge from "../common/StatusBadge";
 import { formatDate, getInitials } from "../../utils/formatters";
 
-export default function StudentTable({ students = [], onView, onEdit, onDelete }) {
+export default function StudentTable({
+  students = [],
+  onView,
+  onEdit,
+  onDelete,
+  onFeesPaidChange,
+}) {
   if (students.length === 0) {
     return (
       <div className="empty-state">
@@ -21,7 +26,7 @@ export default function StudentTable({ students = [], onView, onEdit, onDelete }
             <th>Mobile</th>
             <th>Yoga Course</th>
             <th>Registered On</th>
-            <th>Status</th>
+            <th>Fees Paid</th>
             <th style={{ textAlign: "right" }}>Actions</th>
           </tr>
         </thead>
@@ -48,7 +53,17 @@ export default function StudentTable({ students = [], onView, onEdit, onDelete }
               <td>{student.yogaCourse}</td>
               <td>{formatDate(student.registrationDate)}</td>
               <td>
-                <StatusBadge status={student.status} />
+                <label className="fees-paid-control">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(student.feesPaid)}
+                    onChange={(event) =>
+                      onFeesPaidChange(student, event.target.checked)
+                    }
+                    aria-label={`${student.fullName} fees paid`}
+                  />
+                  <span>{student.feesPaid ? "Paid" : "Not Paid"}</span>
+                </label>
               </td>
               <td style={{ textAlign: "right" }}>
                 <div className="action-group">

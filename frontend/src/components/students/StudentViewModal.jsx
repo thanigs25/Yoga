@@ -1,6 +1,5 @@
 import Button from "../common/Button";
 import Modal from "../common/Modal";
-import StatusBadge from "../common/StatusBadge";
 import { formatDate } from "../../utils/formatters";
 
 export default function StudentViewModal({ student, onClose, onEdit }) {
@@ -54,7 +53,11 @@ export default function StudentViewModal({ student, onClose, onEdit }) {
             {student.yogaCourse}
           </div>
         </div>
-        <StatusBadge status={student.status} />
+        <span
+          className={`badge ${student.feesPaid ? "badge-active" : "badge-inactive"}`}
+        >
+          {student.feesPaid ? "Fees Paid" : "Fees Not Paid"}
+        </span>
       </div>
 
       <div className="detail-grid">
