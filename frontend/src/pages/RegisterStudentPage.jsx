@@ -182,6 +182,25 @@ export default function RegisterStudentPage() {
                 />
               </>
             )}
+            <section
+              className="register-contact"
+              aria-labelledby="register-contact-title"
+            >
+              <div className="container">
+                <h2 id="register-contact-title">Contact Us</h2>
+                <p>
+                  <Phone size={17} aria-hidden="true" />
+                  <span>T.Viswanathan</span>
+                  <a href="tel:+919787449270">9787449270</a>
+                </p>
+                <p>
+                  <Mail size={17} aria-hidden="true" />
+                  <a href="mailto:maraimalainagarmvkmtrust@gmail.com">
+                    maraimalainagarmvkmtrust@gmail.com
+                  </a>
+                </p>
+              </div>
+            </section>
           </Card>
 
           <aside style={{ display: "grid", gap: "18px" }}>
@@ -256,23 +275,6 @@ export default function RegisterStudentPage() {
           </aside>
         </section>
       </main>
-
-      <section className="register-contact" aria-labelledby="register-contact-title">
-        <div className="container">
-          <h2 id="register-contact-title">Contact Us</h2>
-          <p>
-            <Phone size={17} aria-hidden="true" />
-            <span>T.Viswanathan</span>
-            <a href="tel:+919787449270">9787449270</a>
-          </p>
-          <p>
-            <Mail size={17} aria-hidden="true" />
-            <a href="mailto:maraimalainagarmvkmtrust@gmail.com">
-              maraimalainagarmvkmtrust@gmail.com
-            </a>
-          </p>
-        </div>
-      </section>
 
       <Footer />
     </div>
