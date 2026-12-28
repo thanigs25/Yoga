@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Clock, MapPin, Phone } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, Phone } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Card from "../components/common/Card";
@@ -256,6 +256,23 @@ export default function RegisterStudentPage() {
           </aside>
         </section>
       </main>
+
+      <section className="register-contact" aria-labelledby="register-contact-title">
+        <div className="container">
+          <h2 id="register-contact-title">Contact Us</h2>
+          <p>
+            <Phone size={17} aria-hidden="true" />
+            <span>T.Viswanathan</span>
+            <a href="tel:+919787449270">9787449270</a>
+          </p>
+          <p>
+            <Mail size={17} aria-hidden="true" />
+            <a href="mailto:maraimalainagarmvkmtrust@gmail.com">
+              maraimalainagarmvkmtrust@gmail.com
+            </a>
+          </p>
+        </div>
+      </section>
 
       <Footer />
     </div>
