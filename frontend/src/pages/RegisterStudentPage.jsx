@@ -247,8 +247,7 @@ export default function RegisterStudentPage() {
                   <div>
                     <div style={{ fontWeight: 600 }}>Assistance</div>
                     <div style={{ color: "var(--color-ink-500)" }}>
-                      Please arrive 10 minutes early for your first session with
-                      comfortable clothing.
+                      <a href="tel:+919787449270">+91 9787449270</a>
                     </div>
                   </div>
                 </div>

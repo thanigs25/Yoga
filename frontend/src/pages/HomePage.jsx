@@ -4,6 +4,7 @@ import {
   ArrowRight,
   HeartHandshake,
   Leaf,
+  Phone,
   ShieldCheck,
   Sparkles,
   SunMedium,
@@ -164,6 +165,11 @@ export default function HomePage() {
                 <p>
                   Complete our simple student registration form in under two
                   minutes.
+                </p>
+                <p className="cta-assistance">
+                  <Phone size={17} aria-hidden="true" />
+                  <span>Assistance:</span>
+                  <a href="tel:+919787449270">+91 9787449270</a>
                 </p>
               </div>
               <Link

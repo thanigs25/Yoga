@@ -631,6 +631,20 @@ textarea.field-control {
   font-size: 15px;
 }
 
+.cta-assistance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px !important;
+  font-weight: 600;
+}
+
+.cta-assistance a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ==================== Public Form Pages ==================== */
 .page-banner {
   padding: 44px 0 36px;
