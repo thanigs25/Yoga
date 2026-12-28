@@ -1115,7 +1115,6 @@ textarea.field-control {
   gap: 4px;
 }
 
-.fees-paid-control,
 .fees-paid-edit-control {
   display: inline-flex;
   align-items: center;
@@ -1125,12 +1124,43 @@ textarea.field-control {
   cursor: pointer;
 }
 
-.fees-paid-control input,
 .fees-paid-edit-control input {
   width: 18px;
   height: 18px;
   accent-color: var(--color-forest-700);
   cursor: pointer;
+}
+
+.fees-options {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--color-cream-300);
+  border-radius: var(--radius-full);
+  background-color: rgba(246, 242, 233, 0.6);
+}
+
+.fees-option {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-600);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fees-option:hover {
+  color: var(--color-forest-800);
+  background-color: var(--color-sage-50);
+}
+
+.fees-option.selected {
+  color: var(--color-white);
+  background-color: var(--color-forest-700);
 }
 
 .fees-paid-edit-control {

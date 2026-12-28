@@ -26,7 +26,7 @@ export default function StudentTable({
             <th>Mobile</th>
             <th>Yoga Course</th>
             <th>Registered On</th>
-            <th>Fees Paid</th>
+            <th>Fees</th>
             <th style={{ textAlign: "right" }}>Actions</th>
           </tr>
         </thead>
@@ -53,17 +53,28 @@ export default function StudentTable({
               <td>{student.yogaCourse}</td>
               <td>{formatDate(student.registrationDate)}</td>
               <td>
-                <label className="fees-paid-control">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(student.feesPaid)}
-                    onChange={(event) =>
-                      onFeesPaidChange(student, event.target.checked)
-                    }
-                    aria-label={`${student.fullName} fees paid`}
-                  />
-                  <span>{student.feesPaid ? "Paid" : "Not Paid"}</span>
-                </label>
+                <div
+                  className="fees-options"
+                  role="group"
+                  aria-label={`${student.fullName} fee status`}
+                >
+                  <button
+                    type="button"
+                    className={`fees-option${student.feesPaid ? " selected" : ""}`}
+                    aria-pressed={Boolean(student.feesPaid)}
+                    onClick={() => onFeesPaidChange(student, true)}
+                  >
+                    Paid
+                  </button>
+                  <button
+                    type="button"
+                    className={`fees-option${student.feesPaid ? "" : " selected"}`}
+                    aria-pressed={!student.feesPaid}
+                    onClick={() => onFeesPaidChange(student, false)}
+                  >
+                    Not Paid
+                  </button>
+                </div>
               </td>
               <td style={{ textAlign: "right" }}>
                 <div className="action-group">
