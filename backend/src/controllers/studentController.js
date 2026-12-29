@@ -27,12 +27,6 @@ const createStudent = async (req, res, next) => {
       aadhaarNumber: aadhaarNumber || undefined,
       email,
       address,
-      ...(req.file
-        ? {
-            photoData: req.file.buffer,
-            photoContentType: getPhotoContentType(req.file),
-          }
-        : {}),
       yogaCourse,
       registrationDate,
       status: "Active",

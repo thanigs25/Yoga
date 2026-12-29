@@ -35,7 +35,6 @@ const registrationLimiter = rateLimit({
 router.post(
   "/",
   registrationLimiter,
-  photoUpload.single("photo"),
   createStudentValidator,
   handleValidationErrors,
   createStudent

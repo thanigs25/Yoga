@@ -173,6 +173,7 @@ export default function RegisterStudentPage() {
 
                 <StudentForm
                   courses={courses}
+                  showPhotoUpload={false}
                   initialData={
                     preselectedCourse ? { yogaCourse: preselectedCourse } : null
                   }

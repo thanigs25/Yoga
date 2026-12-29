@@ -151,6 +151,25 @@ test("Photo validation accepts common image formats and rejects disguised files"
   );
 });
 
+test("Student model stores the uploaded photo as binary data", async () => {
+  const photo = Buffer.from("89504e470d0a1a0a", "hex");
+  const student = new Student({
+    fullName: "Meenakshi Sundaram",
+    age: 42,
+    gender: "Female",
+    mobileNumber: "9840123456",
+    email: "meenakshi@example.com",
+    address: "12 Temple Street, Pollachi",
+    yogaCourse: "Foundation",
+    registrationDate: "2026-12-19",
+    photoData: photo,
+    photoContentType: "image/png",
+  });
+
+  await student.validate();
+  assert.deepEqual(Buffer.from(student.photoData), photo);
+});
+
 test("Admin password hashing & student CRUD flows with stubbed models", async () => {
   const { server, baseUrl } = await startTestServer();
 
@@ -291,9 +310,10 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
       "hex"
     );
 
-    // Public registration with a photo
-    const created = await multipartRequest(baseUrl, "/api/students", {
-      fields: {
+    // Public registration does not accept a photo upload
+    const created = await jsonRequest(baseUrl, "/api/students", {
+      method: "POST",
+      body: {
         fullName: "Meenakshi Sundaram",
         age: 42,
         gender: "Female",
@@ -304,13 +324,31 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
         yogaCourse: "Kayakalpa",
         registrationDate: "2026-12-19",
       },
-      file: { name: "student.png", type: "image/png", data: png },
     });
     assert.equal(created.status, 201);
     assert.equal(created.data.data.fullName, "Meenakshi Sundaram");
     assert.equal(created.data.data.email, undefined); // Safe public response
     assert.equal(created.data.data.aadhaarNumber, undefined);
-    assert.equal(store.get(fakeStudentId).photoContentType, "image/png");
+
+    const publicPhotoUpload = await multipartRequest(
+      baseUrl,
+      "/api/students",
+      {
+        fields: {
+          fullName: "Meenakshi Sundaram",
+          age: 42,
+          gender: "Female",
+          mobileNumber: "9840123456",
+          aadhaarNumber: "234567890123",
+          email: "meenakshi@example.com",
+          address: "12 Temple Street, Pollachi",
+          yogaCourse: "Kayakalpa",
+          registrationDate: "2026-12-19",
+        },
+        file: { name: "student.png", type: "image/png", data: png },
+      }
+    );
+    assert.equal(publicPhotoUpload.status, 400);
 
     const photoUpload = await multipartRequest(
       baseUrl,
@@ -346,23 +384,31 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     assert.equal(photoResponse.headers.get("content-type"), "image/png");
     assert.deepEqual(Buffer.from(await photoResponse.arrayBuffer()), png);
 
-    const invalidPhoto = await multipartRequest(baseUrl, "/api/students", {
-      fields: {
-        fullName: "Meenakshi Sundaram",
-        age: 42,
-        gender: "Female",
-        mobileNumber: "9840123456",
-        email: "meenakshi@example.com",
-        address: "12 Temple Street, Pollachi",
-        yogaCourse: "Kayakalpa",
-        registrationDate: "2026-12-19",
-      },
-      file: {
-        name: "not-an-image.png",
-        type: "image/png",
-        data: Buffer.from("not an image"),
-      },
-    });
+    const invalidPhoto = await multipartRequest(
+      baseUrl,
+      `/api/students/${fakeStudentId}`,
+      {
+        method: "PUT",
+        token,
+        fields: {
+          fullName: "Meenakshi Sundaram",
+          age: 42,
+          gender: "Female",
+          mobileNumber: "9840123456",
+          email: "meenakshi@example.com",
+          address: "12 Temple Street, Pollachi",
+          yogaCourse: "Kayakalpa",
+          registrationDate: "2026-12-19",
+          status: "Active",
+          feesPaid: false,
+        },
+        file: {
+          name: "not-an-image.png",
+          type: "image/png",
+          data: Buffer.from("not an image"),
+        },
+      }
+    );
     assert.equal(invalidPhoto.status, 400);
 
     // Get all students (admin)

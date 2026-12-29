@@ -30,6 +30,7 @@ export default function StudentForm({
   courses = [],
   initialData = null,
   showStatusField = false,
+  showPhotoUpload = true,
   submitLabel = "Submit Registration",
   isSubmitting = false,
   serverError = "",
@@ -88,7 +89,7 @@ export default function StudentForm({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (photoError) return;
+    if (showPhotoUpload && photoError) return;
 
     const clientErrors = validateStudentForm(values);
     if (Object.keys(clientErrors).length > 0) {
@@ -106,7 +107,7 @@ export default function StudentForm({
       address: values.address.trim(),
     };
 
-    if (photoFile) payload.photo = photoFile;
+    if (showPhotoUpload && photoFile) payload.photo = photoFile;
 
     if (!showStatusField) {
       delete payload.status;
@@ -154,41 +155,43 @@ export default function StudentForm({
           error={errors.fullName}
         />
 
-        <div className="field student-photo-field">
-          <label htmlFor="student-photo" className="field-label">
-            Student Photo (optional)
-          </label>
-          <input
-            id="student-photo"
-            name="photo"
-            type="file"
-            accept={PHOTO_ACCEPT_TYPES}
-            className={`field-control${photoError ? " has-error" : ""}`}
-            aria-invalid={Boolean(photoError)}
-            aria-describedby="student-photo-hint"
-            onChange={handlePhotoChange}
-          />
-          <span id="student-photo-hint" className="field-hint">
-            JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, HEIC or HEIF. Up to 4 MB.
-          </span>
-          {photoError && (
-            <span className="field-error" role="alert">
-              {photoError}
-            </span>
-          )}
-          {photoPreviewUrl && (
-            <img
-              className="student-photo-preview"
-              src={photoPreviewUrl}
-              alt="Preview of selected student photo"
+        {showPhotoUpload && (
+          <div className="field student-photo-field">
+            <label htmlFor="student-photo" className="field-label">
+              Student Photo (optional)
+            </label>
+            <input
+              id="student-photo"
+              name="photo"
+              type="file"
+              accept={PHOTO_ACCEPT_TYPES}
+              className={`field-control${photoError ? " has-error" : ""}`}
+              aria-invalid={Boolean(photoError)}
+              aria-describedby="student-photo-hint"
+              onChange={handlePhotoChange}
             />
-          )}
-          {!photoPreviewUrl && initialData?.photoContentType && (
-            <span className="field-hint">
-              A photo is already saved. Choose another to replace it.
+            <span id="student-photo-hint" className="field-hint">
+              JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, HEIC or HEIF. Up to 4 MB.
             </span>
-          )}
-        </div>
+            {photoError && (
+              <span className="field-error" role="alert">
+                {photoError}
+              </span>
+            )}
+            {photoPreviewUrl && (
+              <img
+                className="student-photo-preview"
+                src={photoPreviewUrl}
+                alt="Preview of selected student photo"
+              />
+            )}
+            {!photoPreviewUrl && initialData?.photoContentType && (
+              <span className="field-hint">
+                A photo is already saved. Choose another to replace it.
+              </span>
+            )}
+          </div>
+        )}
 
         <Input
           label="Age"
