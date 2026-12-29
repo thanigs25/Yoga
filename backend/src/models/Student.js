@@ -30,6 +30,11 @@ const studentSchema = new mongoose.Schema(
       trim: true,
       match: [/^[6-9]\d{9}$|^\+?[0-9\s-]{10,15}$/, "Please enter a valid mobile number"],
     },
+    aadhaarNumber: {
+      type: String,
+      trim: true,
+      match: [/^\d{12}$/, "Aadhaar number must be exactly 12 digits"],
+    },
     email: {
       type: String,
       required: [true, "Email address is required"],

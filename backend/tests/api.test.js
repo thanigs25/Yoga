@@ -78,6 +78,7 @@ test("Student registration validation rejects invalid payloads", async () => {
         mobileNumber: "123",
         email: "not-an-email",
         address: "no",
+        aadhaarNumber: "12345678901",
         yogaCourse: "Invalid Course",
         registrationDate: "not-a-date",
       },
@@ -218,6 +219,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
         age: 42,
         gender: "Female",
         mobileNumber: "9840123456",
+        aadhaarNumber: "234567890123",
         email: "meenakshi@example.com",
         address: "12 Temple Street, Pollachi",
         yogaCourse: "Kayakalpa Yoga",
@@ -227,6 +229,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     assert.equal(created.status, 201);
     assert.equal(created.data.data.fullName, "Meenakshi Sundaram");
     assert.equal(created.data.data.email, undefined); // Safe public response
+    assert.equal(created.data.data.aadhaarNumber, undefined);
 
     // Get all students (admin)
     const listRes = await jsonRequest(baseUrl, "/api/students?search=Meenakshi", {
@@ -234,6 +237,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     });
     assert.equal(listRes.status, 200);
     assert.equal(listRes.data.data.length, 1);
+    assert.equal(listRes.data.data[0].aadhaarNumber, "234567890123");
 
     // Get by ID (invalid format returns 400)
     const badIdRes = await jsonRequest(baseUrl, "/api/students/invalid-id", {
@@ -269,6 +273,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
           age: 43,
           gender: "Female",
           mobileNumber: "9840123456",
+          aadhaarNumber: "987654321098",
           email: "meenakshi@example.com",
           address: "12 Temple Street, Pollachi",
           yogaCourse: "Kayakalpa Yoga",
@@ -280,6 +285,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     assert.equal(updateRes.status, 200);
     assert.equal(updateRes.data.data.fullName, "Meenakshi S.");
     assert.equal(updateRes.data.data.status, "Inactive");
+    assert.equal(updateRes.data.data.aadhaarNumber, "987654321098");
 
     // Delete student
     const deleteRes = await jsonRequest(

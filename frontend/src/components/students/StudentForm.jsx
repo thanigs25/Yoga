@@ -13,6 +13,7 @@ const buildInitialValues = (initialData) => ({
   age: initialData?.age ?? "",
   gender: initialData?.gender || "",
   mobileNumber: initialData?.mobileNumber || "",
+  aadhaarNumber: initialData?.aadhaarNumber || "",
   email: initialData?.email || "",
   address: initialData?.address || "",
   yogaCourse: initialData?.yogaCourse || "",
@@ -67,6 +68,7 @@ export default function StudentForm({
       fullName: values.fullName.trim(),
       age: Number(values.age),
       mobileNumber: values.mobileNumber.trim(),
+      aadhaarNumber: values.aadhaarNumber.trim(),
       email: values.email.trim().toLowerCase(),
       address: values.address.trim(),
     };
@@ -141,6 +143,20 @@ export default function StudentForm({
           placeholder="e.g., 9840123456"
           required
           error={errors.mobileNumber}
+        />
+
+        <Input
+          label="Aadhaar Number"
+          name="aadhaarNumber"
+          type="text"
+          inputMode="numeric"
+          maxLength={12}
+          autoComplete="off"
+          value={values.aadhaarNumber}
+          onChange={handleChange}
+          placeholder="Enter 12-digit Aadhaar number"
+          hint="Optional"
+          error={errors.aadhaarNumber}
         />
 
         <Input

@@ -5,6 +5,12 @@ const studentIdValidator = [
   param("id").isMongoId().withMessage("Invalid student record ID"),
 ];
 
+const aadhaarNumberRule = body("aadhaarNumber")
+  .trim()
+  .optional({ values: "falsy" })
+  .matches(/^\d{12}$/)
+  .withMessage("Aadhaar number must be exactly 12 digits");
+
 const baseStudentRules = [
   body("fullName")
     .trim()
@@ -59,6 +65,7 @@ const baseStudentRules = [
 
 const createStudentValidator = [
   ...baseStudentRules,
+  aadhaarNumberRule,
   body("status")
     .optional()
     .isIn(["Active", "Inactive"])
@@ -73,6 +80,7 @@ const createStudentValidator = [
 const updateStudentValidator = [
   ...studentIdValidator,
   ...baseStudentRules,
+  aadhaarNumberRule,
   body("status")
     .optional()
     .isIn(["Active", "Inactive"])

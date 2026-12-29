@@ -27,6 +27,13 @@ export const validateStudentForm = (values) => {
     errors.mobileNumber = "Please enter a valid 10 to 15 digit mobile number.";
   }
 
+  if (
+    values.aadhaarNumber?.trim() &&
+    !/^\d{12}$/.test(values.aadhaarNumber.trim())
+  ) {
+    errors.aadhaarNumber = "Aadhaar number must be exactly 12 digits.";
+  }
+
   if (!values.email?.trim()) {
     errors.email = "Email address is required.";
   } else if (!EMAIL_REGEX.test(values.email.trim())) {

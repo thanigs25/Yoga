@@ -74,6 +74,14 @@ export default function StudentViewModal({ student, onClose, onEdit }) {
           <div className="detail-item-value">{student.mobileNumber}</div>
         </div>
         <div>
+          <div className="detail-item-label">Aadhaar Number</div>
+          <div className="detail-item-value">
+            {student.aadhaarNumber
+              ? `XXXX XXXX ${student.aadhaarNumber.slice(-4)}`
+              : "Not provided"}
+          </div>
+        </div>
+        <div>
           <div className="detail-item-label">Email Address</div>
           <div className="detail-item-value">{student.email}</div>
         </div>

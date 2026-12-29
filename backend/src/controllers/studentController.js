@@ -10,6 +10,7 @@ const createStudent = async (req, res, next) => {
       age,
       gender,
       mobileNumber,
+      aadhaarNumber,
       email,
       address,
       yogaCourse,
@@ -22,6 +23,7 @@ const createStudent = async (req, res, next) => {
       age,
       gender,
       mobileNumber,
+      aadhaarNumber: aadhaarNumber || undefined,
       email,
       address,
       yogaCourse,
@@ -119,6 +121,7 @@ const updateStudent = async (req, res, next) => {
       "age",
       "gender",
       "mobileNumber",
+      "aadhaarNumber",
       "email",
       "address",
       "yogaCourse",
@@ -129,7 +132,9 @@ const updateStudent = async (req, res, next) => {
 
     const updates = {};
     for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
+      if (field === "aadhaarNumber" && req.body[field] === "") {
+        updates[field] = null;
+      } else if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
     }
