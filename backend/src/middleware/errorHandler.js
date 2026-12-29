@@ -27,6 +27,12 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 409;
     const duplicateField = Object.keys(err.keyValue || {})[0] || "record";
     message = `A record with this ${duplicateField} already exists.`;
+  } else if (err.code === "LIMIT_FILE_SIZE") {
+    statusCode = 413;
+    message = "Student photo must be 4 MB or smaller.";
+  } else if (err.name === "MulterError") {
+    statusCode = 400;
+    message = "Unable to process the uploaded photo.";
   } else if (err.type === "entity.parse.failed") {
     statusCode = 400;
     message = "Invalid JSON payload in request body.";

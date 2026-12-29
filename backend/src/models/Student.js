@@ -49,6 +49,24 @@ const studentSchema = new mongoose.Schema(
       minlength: [5, "Address must be at least 5 characters"],
       maxlength: [300, "Address cannot exceed 300 characters"],
     },
+    photoData: {
+      type: Buffer,
+      select: false,
+    },
+    photoContentType: {
+      type: String,
+      enum: [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "image/bmp",
+        "image/tiff",
+        "image/avif",
+        "image/heic",
+        "image/heif",
+      ],
+    },
     yogaCourse: {
       type: String,
       required: [true, "Yoga course is required"],

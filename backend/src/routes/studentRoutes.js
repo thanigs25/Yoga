@@ -4,12 +4,14 @@ const {
   createStudent,
   getAllStudents,
   getStudentById,
+  getStudentPhoto,
   updateStudent,
   deleteStudent,
   getDashboardStats,
 } = require("../controllers/studentController");
 const { protectAdmin } = require("../middleware/authMiddleware");
 const { handleValidationErrors } = require("../middleware/validate");
+const { photoUpload } = require("../middleware/photoUpload");
 const {
   studentIdValidator,
   createStudentValidator,
@@ -33,6 +35,7 @@ const registrationLimiter = rateLimit({
 router.post(
   "/",
   registrationLimiter,
+  photoUpload.single("photo"),
   createStudentValidator,
   handleValidationErrors,
   createStudent
@@ -41,6 +44,13 @@ router.post(
 // Protected admin endpoints
 router.get("/stats", protectAdmin, getDashboardStats);
 router.get("/", protectAdmin, getAllStudents);
+router.get(
+  "/:id/photo",
+  protectAdmin,
+  studentIdValidator,
+  handleValidationErrors,
+  getStudentPhoto
+);
 router.get(
   "/:id",
   protectAdmin,
@@ -51,6 +61,7 @@ router.get(
 router.put(
   "/:id",
   protectAdmin,
+  photoUpload.single("photo"),
   updateStudentValidator,
   handleValidationErrors,
   updateStudent

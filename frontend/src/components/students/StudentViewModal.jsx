@@ -1,8 +1,47 @@
+import { useEffect, useState } from "react";
 import Button from "../common/Button";
 import Modal from "../common/Modal";
-import { formatDate } from "../../utils/formatters";
+import { getStudentPhotoRequest } from "../../api/studentApi";
+import { extractApiError, formatDate } from "../../utils/formatters";
 
 export default function StudentViewModal({ student, onClose, onEdit }) {
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [photoError, setPhotoError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+    let objectUrl = "";
+
+    setPhotoUrl("");
+    setPhotoError("");
+
+    if (!student?._id || !student.photoContentType) {
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    getStudentPhotoRequest(student._id)
+      .then(({ data }) => {
+        if (isMounted) {
+          objectUrl = URL.createObjectURL(data);
+          setPhotoUrl(objectUrl);
+        }
+      })
+      .catch((error) => {
+        if (isMounted) {
+          setPhotoError(
+            extractApiError(error, "Unable to load this student photo.")
+          );
+        }
+      });
+
+    return () => {
+      isMounted = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [student?._id, student?.photoContentType]);
+
   if (!student) return null;
 
   return (
@@ -38,19 +77,33 @@ export default function StudentViewModal({ student, onClose, onEdit }) {
           borderBottom: "1px solid var(--color-cream-200)",
         }}
       >
-        <div>
-          <div
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "28px",
-              fontWeight: 700,
-              color: "var(--color-forest-900)",
-            }}
-          >
-            {student.fullName}
-          </div>
-          <div style={{ color: "var(--color-ink-500)", fontSize: "14px" }}>
-            {student.yogaCourse}
+        <div className="student-profile-heading">
+          {photoUrl && (
+            <img
+              className="student-profile-photo"
+              src={photoUrl}
+              alt={`${student.fullName}'s student photo`}
+            />
+          )}
+          <div>
+            <div
+              style={{
+                fontFamily: "var(--font-serif)",
+                fontSize: "28px",
+                fontWeight: 700,
+                color: "var(--color-forest-900)",
+              }}
+            >
+              {student.fullName}
+            </div>
+            <div style={{ color: "var(--color-ink-500)", fontSize: "14px" }}>
+              {student.yogaCourse}
+            </div>
+            {photoError && (
+              <div className="field-error" role="status">
+                {photoError}
+              </div>
+            )}
           </div>
         </div>
         <span

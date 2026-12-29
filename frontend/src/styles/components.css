@@ -206,6 +206,25 @@ textarea.field-control {
   color: var(--color-ink-500);
 }
 
+.student-photo-field .field-control {
+  padding: 8px;
+}
+
+.student-photo-preview,
+.student-profile-photo {
+  width: 72px;
+  height: 72px;
+  border: 2px solid rgba(47, 93, 70, 0.2);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.student-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 /* ==================== Alerts ==================== */
 .alert {
   display: flex;

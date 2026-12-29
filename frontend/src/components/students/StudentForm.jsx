@@ -8,6 +8,10 @@ import { GENDER_OPTIONS } from "../../utils/constants";
 import { toDateInputValue } from "../../utils/formatters";
 import { validateStudentForm } from "../../utils/validators";
 
+const MAX_PHOTO_SIZE = 4 * 1024 * 1024;
+const PHOTO_ACCEPT_TYPES =
+  "image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,image/tiff,image/x-tiff,image/avif,image/heic,image/heif";
+
 const buildInitialValues = (initialData) => ({
   fullName: initialData?.fullName || "",
   age: initialData?.age ?? "",
@@ -35,11 +39,25 @@ export default function StudentForm({
 }) {
   const [values, setValues] = useState(() => buildInitialValues(initialData));
   const [errors, setErrors] = useState({});
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState("");
+  const [photoError, setPhotoError] = useState("");
 
   useEffect(() => {
     setValues(buildInitialValues(initialData));
     setErrors({});
+    setPhotoFile(null);
+    setPhotoError("");
   }, [initialData]);
+
+  useEffect(() => {
+    setPhotoPreviewUrl("");
+    if (!photoFile) return undefined;
+
+    const previewUrl = URL.createObjectURL(photoFile);
+    setPhotoPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [photoFile]);
 
   useEffect(() => {
     if (serverFieldErrors && Object.keys(serverFieldErrors).length > 0) {
@@ -55,8 +73,23 @@ export default function StudentForm({
     }
   };
 
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_PHOTO_SIZE) {
+      setPhotoFile(null);
+      setPhotoError("Photo must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoError("");
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (photoError) return;
+
     const clientErrors = validateStudentForm(values);
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
@@ -72,6 +105,8 @@ export default function StudentForm({
       email: values.email.trim().toLowerCase(),
       address: values.address.trim(),
     };
+
+    if (photoFile) payload.photo = photoFile;
 
     if (!showStatusField) {
       delete payload.status;
@@ -117,8 +152,43 @@ export default function StudentForm({
           placeholder="e.g., Aravind Subramanian"
           required
           error={errors.fullName}
-          className="form-span-2"
         />
+
+        <div className="field student-photo-field">
+          <label htmlFor="student-photo" className="field-label">
+            Student Photo (optional)
+          </label>
+          <input
+            id="student-photo"
+            name="photo"
+            type="file"
+            accept={PHOTO_ACCEPT_TYPES}
+            className={`field-control${photoError ? " has-error" : ""}`}
+            aria-invalid={Boolean(photoError)}
+            aria-describedby="student-photo-hint"
+            onChange={handlePhotoChange}
+          />
+          <span id="student-photo-hint" className="field-hint">
+            JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF, HEIC or HEIF. Up to 4 MB.
+          </span>
+          {photoError && (
+            <span className="field-error" role="alert">
+              {photoError}
+            </span>
+          )}
+          {photoPreviewUrl && (
+            <img
+              className="student-photo-preview"
+              src={photoPreviewUrl}
+              alt="Preview of selected student photo"
+            />
+          )}
+          {!photoPreviewUrl && initialData?.photoContentType && (
+            <span className="field-hint">
+              A photo is already saved. Choose another to replace it.
+            </span>
+          )}
+        </div>
 
         <Input
           label="Age"

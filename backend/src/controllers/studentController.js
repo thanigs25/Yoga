@@ -1,5 +1,6 @@
 const Student = require("../models/Student");
 const { YOGA_COURSES } = require("../constants/courses");
+const { getPhotoContentType } = require("../middleware/photoUpload");
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -26,6 +27,12 @@ const createStudent = async (req, res, next) => {
       aadhaarNumber: aadhaarNumber || undefined,
       email,
       address,
+      ...(req.file
+        ? {
+            photoData: req.file.buffer,
+            photoContentType: getPhotoContentType(req.file),
+          }
+        : {}),
       yogaCourse,
       registrationDate,
       status: "Active",
@@ -118,6 +125,40 @@ const getStudentById = async (req, res, next) => {
   }
 };
 
+const getStudentPhoto = async (req, res, next) => {
+  try {
+    const student = await Student.findById(req.params.id)
+      .select("+photoData")
+      .lean();
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student record not found.",
+      });
+    }
+
+    if (!student.photoData || !student.photoContentType) {
+      return res.status(404).json({
+        success: false,
+        message: "Student photo not found.",
+      });
+    }
+
+    return res
+      .status(200)
+      .set({
+        "Content-Type": student.photoContentType,
+        "Content-Length": student.photoData.length,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      })
+      .send(student.photoData);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const updateStudent = async (req, res, next) => {
   try {
     const allowedFields = [
@@ -143,6 +184,11 @@ const updateStudent = async (req, res, next) => {
       }
     }
 
+    if (req.file) {
+      updates.photoData = req.file.buffer;
+      updates.photoContentType = getPhotoContentType(req.file);
+    }
+
     const updatedStudent = await Student.findByIdAndUpdate(
       req.params.id,
       updates,
@@ -150,7 +196,9 @@ const updateStudent = async (req, res, next) => {
         returnDocument: "after",
         runValidators: true,
       }
-    ).lean();
+    )
+      .select("-photoData")
+      .lean();
 
     if (!updatedStudent) {
       return res.status(404).json({
@@ -238,6 +286,7 @@ module.exports = {
   createStudent,
   getAllStudents,
   getStudentById,
+  getStudentPhoto,
   updateStudent,
   deleteStudent,
   getDashboardStats,

@@ -10,6 +10,7 @@ process.env.CLIENT_URL = "http://localhost:5173";
 const Admin = require("../src/models/Admin");
 const Student = require("../src/models/Student");
 const { createApp } = require("../src/app");
+const { getPhotoContentType } = require("../src/middleware/photoUpload");
 
 const startTestServer = async () => {
   const app = createApp();
@@ -32,6 +33,28 @@ const jsonRequest = async (baseUrl, path, { method = "GET", body, token } = {}) 
 
   const data = await response.json().catch(() => ({}));
   return { status: response.status, data };
+};
+
+const multipartRequest = async (
+  baseUrl,
+  path,
+  { method = "POST", fields = {}, file, token } = {}
+) => {
+  const body = new FormData();
+  Object.entries(fields).forEach(([key, value]) => {
+    body.append(key, String(value));
+  });
+  if (file) {
+    body.append("photo", new Blob([file.data], { type: file.type }), file.name);
+  }
+
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`${baseUrl}${path}`, { method, headers, body });
+  return {
+    status: response.status,
+    data: await response.json().catch(() => ({})),
+  };
 };
 
 test("API health check and public courses endpoint", async () => {
@@ -99,6 +122,33 @@ test("Student registration validation rejects invalid payloads", async () => {
   } finally {
     server.close();
   }
+});
+
+test("Photo validation accepts common image formats and rejects disguised files", () => {
+  const formats = [
+    ["image/jpeg", "ffd8ff", "image/jpeg"],
+    ["image/png", "89504e470d0a1a0a", "image/png"],
+    ["image/webp", "524946460000000057454250", "image/webp"],
+    ["image/gif", "474946383961", "image/gif"],
+    ["image/bmp", "424d", "image/bmp"],
+    ["image/tiff", "49492a00", "image/tiff"],
+    ["image/avif", "000000186674797061766966", "image/avif"],
+    ["image/heic", "000000186674797068656963", "image/heic"],
+  ];
+
+  formats.forEach(([mimetype, hex, expectedType]) => {
+    assert.equal(
+      getPhotoContentType({ mimetype, buffer: Buffer.from(hex, "hex") }),
+      expectedType
+    );
+  });
+
+  assert.throws(() =>
+    getPhotoContentType({
+      mimetype: "image/png",
+      buffer: Buffer.from("not an image"),
+    })
+  );
 });
 
 test("Admin password hashing & student CRUD flows with stubbed models", async () => {
@@ -199,17 +249,33 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     Student.aggregate = async () => [
       { _id: "Kayakalpa", count: store.size },
     ];
-    Student.findById = (id) => ({
-      lean: async () => store.get(id) || null,
-    });
+    Student.findById = (id) => {
+      let includePhotoData = false;
+      const query = {
+        select: (selection) => {
+          includePhotoData = selection === "+photoData";
+          return query;
+        },
+        lean: async () => {
+          const student = store.get(id);
+          if (!student || includePhotoData) return student || null;
+          const { photoData, ...studentWithoutPhoto } = student;
+          return studentWithoutPhoto;
+        },
+      };
+      return query;
+    };
     Student.findByIdAndUpdate = (id, updates) => ({
-      lean: async () => {
-        const existing = store.get(id);
-        if (!existing) return null;
-        const updated = { ...existing, ...updates };
-        store.set(id, updated);
-        return updated;
-      },
+      select: () => ({
+        lean: async () => {
+          const existing = store.get(id);
+          if (!existing) return null;
+          const updated = { ...existing, ...updates };
+          store.set(id, updated);
+          const { photoData, ...updatedWithoutPhoto } = updated;
+          return updatedWithoutPhoto;
+        },
+      }),
     });
     Student.findByIdAndDelete = (id) => ({
       lean: async () => {
@@ -220,10 +286,14 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
       },
     });
 
-    // Public registration
-    const created = await jsonRequest(baseUrl, "/api/students", {
-      method: "POST",
-      body: {
+    const png = Buffer.from(
+      "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082",
+      "hex"
+    );
+
+    // Public registration with a photo
+    const created = await multipartRequest(baseUrl, "/api/students", {
+      fields: {
         fullName: "Meenakshi Sundaram",
         age: 42,
         gender: "Female",
@@ -234,11 +304,66 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
         yogaCourse: "Kayakalpa",
         registrationDate: "2026-12-19",
       },
+      file: { name: "student.png", type: "image/png", data: png },
     });
     assert.equal(created.status, 201);
     assert.equal(created.data.data.fullName, "Meenakshi Sundaram");
     assert.equal(created.data.data.email, undefined); // Safe public response
     assert.equal(created.data.data.aadhaarNumber, undefined);
+    assert.equal(store.get(fakeStudentId).photoContentType, "image/png");
+
+    const photoUpload = await multipartRequest(
+      baseUrl,
+      `/api/students/${fakeStudentId}`,
+      {
+        method: "PUT",
+        token,
+        fields: {
+          fullName: "Meenakshi Sundaram",
+          age: 42,
+          gender: "Female",
+          mobileNumber: "9840123456",
+          aadhaarNumber: "234567890123",
+          email: "meenakshi@example.com",
+          address: "12 Temple Street, Pollachi",
+          yogaCourse: "Kayakalpa",
+          registrationDate: "2026-12-19",
+          status: "Active",
+          feesPaid: false,
+        },
+        file: { name: "student.png", type: "image/png", data: png },
+      }
+    );
+    assert.equal(photoUpload.status, 200);
+    assert.equal(photoUpload.data.data.photoContentType, "image/png");
+    assert.equal(photoUpload.data.data.photoData, undefined);
+
+    const photoResponse = await fetch(
+      `${baseUrl}/api/students/${fakeStudentId}/photo`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    assert.equal(photoResponse.status, 200);
+    assert.equal(photoResponse.headers.get("content-type"), "image/png");
+    assert.deepEqual(Buffer.from(await photoResponse.arrayBuffer()), png);
+
+    const invalidPhoto = await multipartRequest(baseUrl, "/api/students", {
+      fields: {
+        fullName: "Meenakshi Sundaram",
+        age: 42,
+        gender: "Female",
+        mobileNumber: "9840123456",
+        email: "meenakshi@example.com",
+        address: "12 Temple Street, Pollachi",
+        yogaCourse: "Kayakalpa",
+        registrationDate: "2026-12-19",
+      },
+      file: {
+        name: "not-an-image.png",
+        type: "image/png",
+        data: Buffer.from("not an image"),
+      },
+    });
+    assert.equal(invalidPhoto.status, 400);
 
     // Get all students (admin)
     const listRes = await jsonRequest(baseUrl, "/api/students?search=Meenakshi", {

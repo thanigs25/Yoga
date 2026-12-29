@@ -1,7 +1,20 @@
 import axiosClient from "./axiosClient";
 
+const createStudentFormData = (payload) => {
+  const formData = new FormData();
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value);
+    }
+  });
+  return formData;
+};
+
 export const createStudentRequest = async (payload) => {
-  const { data } = await axiosClient.post("/students", payload);
+  const requestBody = payload.photo
+    ? createStudentFormData(payload)
+    : payload;
+  const { data } = await axiosClient.post("/students", requestBody);
   return data;
 };
 
@@ -15,8 +28,15 @@ export const getStudentByIdRequest = async (id) => {
   return data;
 };
 
+export const getStudentPhotoRequest = async (id) => {
+  return axiosClient.get(`/students/${id}/photo`, { responseType: "blob" });
+};
+
 export const updateStudentRequest = async (id, payload) => {
-  const { data } = await axiosClient.put(`/students/${id}`, payload);
+  const requestBody = payload.photo
+    ? createStudentFormData(payload)
+    : payload;
+  const { data } = await axiosClient.put(`/students/${id}`, requestBody);
   return data;
 };
 
