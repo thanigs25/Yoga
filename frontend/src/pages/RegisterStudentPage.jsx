@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Card from "../components/common/Card";
@@ -18,6 +19,7 @@ import {
 export default function RegisterStudentPage() {
   const [searchParams] = useSearchParams();
   const preselectedCourse = searchParams.get("course") || "";
+  const mapLocationUrl = "https://maps.app.goo.gl/piMsYEHnAaXnSnBn7";
 
   const [courses, setCourses] = useState(DEFAULT_COURSES);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -216,58 +218,79 @@ export default function RegisterStudentPage() {
                 Centre Information
               </h3>
 
-              <div style={{ display: "grid", gap: "14px", fontSize: "14px" }}>
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <Clock
-                    size={18}
-                    style={{
-                      color: "var(--color-forest-700)",
-                      flexShrink: 0,
-                      marginTop: "2px",
-                    }}
-                  />
-                  <div>
-                    <div style={{ fontWeight: 600 }}>Daily Class Timings</div>
-                    <div style={{ color: "var(--color-ink-500)" }}>
-                      Morning: 6:00 AM – 8:00 AM
-                      <br />
-                      Evening: 5:30 PM – 7:30 PM
-                    </div>
+              <div className="register-centre-info">
+                <section aria-labelledby="class-schedule-title">
+                  <h4 id="class-schedule-title" className="register-info-heading">
+                    <Clock size={18} aria-hidden="true" />
+                    Class Timings
+                  </h4>
+                  <div className="class-schedule-wrap">
+                    <table className="class-schedule">
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>Class / Group</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>6:00–8:00 AM</td>
+                          <td>Gents &amp; Ladies</td>
+                        </tr>
+                        <tr>
+                          <td>10:30–11:30 AM</td>
+                          <td>Ladies</td>
+                        </tr>
+                        <tr>
+                          <td>6:00–7:00 PM</td>
+                          <td>Ladies &amp; Gents</td>
+                        </tr>
+                        <tr>
+                          <td>7:00–7:30 PM</td>
+                          <td>Group Meditation</td>
+                        </tr>
+                        <tr>
+                          <td>8:00–9:00 PM</td>
+                          <td>Ladies &amp; Gents</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
-                </div>
+                </section>
 
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <MapPin
-                    size={18}
-                    style={{
-                      color: "var(--color-forest-700)",
-                      flexShrink: 0,
-                      marginTop: "2px",
-                    }}
-                  />
-                  <div>
-                    <div style={{ fontWeight: 600 }}>Peaceful Practice Hall</div>
-                    <div style={{ color: "var(--color-ink-500)" }}>
-                      Guided sessions with individual attention for every
-                      student.
-                    </div>
+                <section aria-labelledby="centre-address-title">
+                  <h4 id="centre-address-title" className="register-info-heading">
+                    <MapPin size={18} aria-hidden="true" />
+                    Yoga Centre Address
+                  </h4>
+                  <p className="register-centre-address">
+                    No. 24, 13th Cross Street, Rail Nagar, Maraimalai Nagar
+                  </p>
+                  <div className="register-map">
+                    <QRCodeSVG
+                      value={mapLocationUrl}
+                      size={160}
+                      level="M"
+                      title="Scan to open the yoga centre location in Google Maps"
+                    />
+                    <p>Scan to open the location in Google Maps</p>
+                    <a
+                      className="btn btn-outline btn-sm"
+                      href={mapLocationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MapPin size={15} />
+                      View on Google Maps
+                    </a>
                   </div>
-                </div>
+                </section>
 
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <Phone
-                    size={18}
-                    style={{
-                      color: "var(--color-forest-700)",
-                      flexShrink: 0,
-                      marginTop: "2px",
-                    }}
-                  />
+                <div className="register-assistance">
+                  <Phone size={18} aria-hidden="true" />
                   <div>
                     <div style={{ fontWeight: 600 }}>Assistance</div>
-                    <div style={{ color: "var(--color-ink-500)" }}>
-                      <a href="tel:+919787449270">+91 9787449270</a>
-                    </div>
+                    <a href="tel:+919787449270">+91 9787449270</a>
                   </div>
                 </div>
               </div>
