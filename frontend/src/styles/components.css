@@ -1157,6 +1157,16 @@ textarea.field-control {
   border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 }
 
+.data-table tbody .student-month-heading th {
+  padding: 11px 18px;
+  color: var(--color-forest-900);
+  background-color: var(--color-sage-100);
+  border-top: 1px solid var(--color-sage-300);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14px;
+}
+
 .data-table td {
   padding: 15px 18px;
   border-bottom: 1px solid var(--color-cream-200);

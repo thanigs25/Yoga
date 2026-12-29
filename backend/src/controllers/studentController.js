@@ -76,7 +76,11 @@ const getAllStudents = async (req, res, next) => {
     }
 
     const [students, total] = await Promise.all([
-      Student.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Student.find(filter)
+        .sort({ registrationDate: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
       Student.countDocuments(filter),
     ]);
 
