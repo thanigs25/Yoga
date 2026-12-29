@@ -81,9 +81,19 @@ export default function StudentForm({
     onSubmit(payload);
   };
 
-  const courseOptions = courses.map((course) =>
-    typeof course === "string" ? course : course.name
-  );
+  const courseOptions = courses.map((course) => {
+    if (typeof course === "string") return course;
+
+    const courseTitle = course.displayName || course.name;
+    const institution = course.institution ? ` (${course.institution})` : "";
+
+    return {
+      value: course.name,
+      label: `${courseTitle}${institution}${
+        course.duration ? ` - ${course.duration}` : ""
+      }`,
+    };
+  });
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -182,7 +192,7 @@ export default function StudentForm({
         />
 
         <Select
-          label="Yoga Course"
+          label="Yoga Course & Duration"
           name="yogaCourse"
           value={values.yogaCourse}
           onChange={handleChange}

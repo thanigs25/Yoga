@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Clock,
   HeartHandshake,
   Leaf,
   Phone,
@@ -134,14 +135,16 @@ export default function HomePage() {
             <div className="courses-grid">
               {courses.map((course) => (
                 <Card key={course.id || course.name} className="course-card">
-                  <div className="course-meta">
-                    <span>{course.level}</span>
-                    <span style={{ color: "var(--color-ink-400)" }}>
-                      {course.duration}
-                    </span>
-                  </div>
-                  <h3 className="course-title">{course.name}</h3>
-                  <p className="course-desc">{course.description}</p>
+                  <h3 className="course-title">
+                    {course.displayName || course.name}
+                  </h3>
+                  {course.institution && (
+                    <p className="course-institution">{course.institution}</p>
+                  )}
+                  <p className="course-duration">
+                    <Clock size={16} aria-hidden="true" />
+                    <span>{course.duration}</span>
+                  </p>
                   <div style={{ marginTop: "6px" }}>
                     <Link
                       to={`/register?course=${encodeURIComponent(course.name)}`}

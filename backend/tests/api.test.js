@@ -44,7 +44,16 @@ test("API health check and public courses endpoint", async () => {
     const courses = await jsonRequest(baseUrl, "/api/courses");
     assert.equal(courses.status, 200);
     assert.ok(Array.isArray(courses.data.data));
-    assert.ok(courses.data.data.length >= 6);
+    assert.deepEqual(
+      courses.data.data.map((course) => [course.name, course.duration]),
+      [
+        ["Foundation", "3-4 weeks"],
+        ["Kayakalpa", "Every month, 2nd Sunday, 10:00 AM to 1:00 PM"],
+        ["BrahmaGnanam", "4 months"],
+        ["Diploma (Jain University)", "1 year"],
+        ["M.VOC (Central University)", "2 years"],
+      ]
+    );
   } finally {
     server.close();
   }
@@ -188,7 +197,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
       return store.size;
     };
     Student.aggregate = async () => [
-      { _id: "Kayakalpa Yoga", count: store.size },
+      { _id: "Kayakalpa", count: store.size },
     ];
     Student.findById = (id) => ({
       lean: async () => store.get(id) || null,
@@ -222,7 +231,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
         aadhaarNumber: "234567890123",
         email: "meenakshi@example.com",
         address: "12 Temple Street, Pollachi",
-        yogaCourse: "Kayakalpa Yoga",
+        yogaCourse: "Kayakalpa",
         registrationDate: "2026-12-19",
       },
     });
@@ -259,7 +268,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     assert.equal(statsRes.status, 200);
     assert.equal(statsRes.data.data.totalStudents, 1);
     assert.equal(statsRes.data.data.activeStudents, 1);
-    assert.equal(statsRes.data.data.availableCourses, 6);
+    assert.equal(statsRes.data.data.availableCourses, 5);
 
     // Update student
     const updateRes = await jsonRequest(
@@ -276,7 +285,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
           aadhaarNumber: "987654321098",
           email: "meenakshi@example.com",
           address: "12 Temple Street, Pollachi",
-          yogaCourse: "Kayakalpa Yoga",
+          yogaCourse: "Kayakalpa",
           registrationDate: "2026-12-19",
           status: "Inactive",
         },

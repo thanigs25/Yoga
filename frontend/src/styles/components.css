@@ -579,29 +579,39 @@ textarea.field-control {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
-.course-meta {
+.course-duration {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 11px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.48);
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-forest-700);
 }
 
+.course-duration svg {
+  flex: 0 0 auto;
+}
+
 .course-title {
   font-family: var(--font-serif);
-  font-size: 23px;
+  font-size: 26px;
   line-height: 1.2;
   color: var(--color-forest-900);
 }
 
-.course-desc {
-  font-size: 14px;
+.course-institution {
+  margin-top: -8px;
+  font-size: 13px;
   color: var(--color-ink-500);
-  flex: 1;
 }
 
 .cta-band {

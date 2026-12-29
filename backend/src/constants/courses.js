@@ -1,51 +1,32 @@
 const YOGA_COURSES = [
   {
-    id: "simplified-physical-exercises",
-    name: "Simplified Physical Exercises (SPE)",
-    duration: "6 Weeks",
-    level: "Beginner",
-    description:
-      "Gentle joint, hand, leg, breathing, and eye exercises designed by Vethathiri Maharishi to improve circulation and vitality.",
+    id: "foundation",
+    name: "Foundation",
+    duration: "3-4 weeks",
   },
   {
-    id: "kayakalpa-yoga",
-    name: "Kayakalpa Yoga",
-    duration: "2 Days Intensive + Practice",
-    level: "All Levels",
-    description:
-      "Ancient Siddha practice revitalizing vital energy, slowing aging, and supporting immunity and mental clarity.",
+    id: "kayakalpa",
+    name: "Kayakalpa",
+    duration: "Every month, 2nd Sunday, 10:00 AM to 1:00 PM",
   },
   {
-    id: "sky-meditation",
-    name: "SKY Meditation (Simplified Kundalini Yoga)",
-    duration: "8 Weeks",
-    level: "Beginner to Intermediate",
-    description:
-      "Structured meditation covering Agna, Shanthi, and Thuriya stages for deep calmness and heightened awareness.",
+    id: "brahmagnanam",
+    name: "BrahmaGnanam",
+    duration: "4 months",
   },
   {
-    id: "introspection-foundation",
-    name: "Introspection & Self-Realization",
-    duration: "4 Weeks",
-    level: "Intermediate",
-    description:
-      "Guided reflection on thoughts, desires, anger management, and moral values for harmonious daily living.",
+    id: "diploma-jain-university",
+    name: "Diploma (Jain University)",
+    displayName: "Diploma",
+    institution: "Jain University",
+    duration: "1 year",
   },
   {
-    id: "pranayama-and-breathing",
-    name: "Pranayama & Mindful Breathing",
-    duration: "4 Weeks",
-    level: "All Levels",
-    description:
-      "Focused breathing disciplines to balance the nervous system, relieve stress, and strengthen lung capacity.",
-  },
-  {
-    id: "senior-wellness-yoga",
-    name: "Senior Wellness & Gentle Yoga",
-    duration: "6 Weeks",
-    level: "Gentle",
-    description:
-      "Low-impact restorative movement and relaxation tailored for comfort, flexibility, and peaceful sleep.",
+    id: "m-voc-central-university",
+    name: "M.VOC (Central University)",
+    displayName: "M.VOC",
+    institution: "Central University",
+    duration: "2 years",
   },
 ];
 
