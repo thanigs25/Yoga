@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   Plus,
   Search,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { getCoursesRequest } from "../api/courseApi";
 import {
   createStudentRequest,
   deleteStudentRequest,
+  exportStudentsRequest,
   getStudentByIdRequest,
   getStudentsRequest,
   updateStudentRequest,
@@ -53,6 +55,7 @@ export default function StudentsManagementPage() {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Debounce search query for smoother API usage
   useEffect(() => {
@@ -193,14 +196,48 @@ export default function StudentsManagementPage() {
     }
   };
 
+  const handleExportStudents = async () => {
+    setIsExporting(true);
+    try {
+      const file = await exportStudentsRequest();
+      const downloadUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `students-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
+      showToast("success", "Student data exported successfully.");
+    } catch (error) {
+      showToast(
+        "danger",
+        extractApiError(error, "Unable to export student data.")
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <AdminLayout
       title="Student Management"
       actions={
-        <Button variant="primary" size="sm" onClick={openAddModal}>
-          <Plus size={16} />
-          Add Student
-        </Button>
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportStudents}
+            disabled={isExporting}
+          >
+            <Download size={16} />
+            {isExporting ? "Exporting..." : "Export CSV"}
+          </Button>
+          <Button variant="primary" size="sm" onClick={openAddModal}>
+            <Plus size={16} />
+            Add Student
+          </Button>
+        </>
       }
     >
       {feedback && (

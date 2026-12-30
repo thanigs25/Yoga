@@ -2,6 +2,7 @@ const express = require("express");
 const rateLimit = require("express-rate-limit");
 const {
   createStudent,
+  exportStudents,
   getAllStudents,
   getStudentById,
   getStudentPhoto,
@@ -42,6 +43,7 @@ router.post(
 
 // Protected admin endpoints
 router.get("/stats", protectAdmin, getDashboardStats);
+router.get("/export", protectAdmin, exportStudents);
 router.get("/", protectAdmin, getAllStudents);
 router.get(
   "/:id/photo",

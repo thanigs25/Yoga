@@ -91,6 +91,9 @@ test("Protected admin routes reject unauthenticated requests", async () => {
     const list = await jsonRequest(baseUrl, "/api/students");
     assert.equal(list.status, 401);
 
+    const exportResponse = await jsonRequest(baseUrl, "/api/students/export");
+    assert.equal(exportResponse.status, 401);
+
     const me = await jsonRequest(baseUrl, "/api/auth/me");
     assert.equal(me.status, 401);
   } finally {
@@ -247,6 +250,7 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
 
     Student.find = () => ({
       sort: () => ({
+        lean: async () => Array.from(store.values()),
         skip: () => ({
           limit: () => ({
             lean: async () => Array.from(store.values()),
@@ -418,6 +422,27 @@ test("Admin password hashing & student CRUD flows with stubbed models", async ()
     assert.equal(listRes.status, 200);
     assert.equal(listRes.data.data.length, 1);
     assert.equal(listRes.data.data[0].aadhaarNumber, "234567890123");
+
+    const storedStudent = store.get(fakeStudentId);
+    store.set(fakeStudentId, { ...storedStudent, fullName: "=1+1" });
+    const exportRes = await fetch(`${baseUrl}/api/students/export`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(exportRes.status, 200);
+    assert.match(
+      exportRes.headers.get("content-type"),
+      /text\/csv; charset=utf-8/
+    );
+    assert.match(
+      exportRes.headers.get("content-disposition"),
+      /attachment; filename="students-\d{4}-\d{2}-\d{2}\.csv"/
+    );
+    const exportedCsv = await exportRes.text();
+    assert.match(exportedCsv, /Aadhaar Number/);
+    assert.match(exportedCsv, /234567890123/);
+    assert.match(exportedCsv, /meenakshi@example\.com/);
+    assert.match(exportedCsv, /"'=1\+1"/);
+    store.set(fakeStudentId, storedStudent);
 
     // Get by ID (invalid format returns 400)
     const badIdRes = await jsonRequest(baseUrl, "/api/students/invalid-id", {

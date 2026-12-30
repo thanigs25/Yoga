@@ -4,6 +4,60 @@ const { getPhotoContentType } = require("../middleware/photoUpload");
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const studentExportFields = [
+  ["Student ID", "_id"],
+  ["Full Name", "fullName"],
+  ["Age", "age"],
+  ["Gender", "gender"],
+  ["Mobile Number", "mobileNumber"],
+  ["Aadhaar Number", "aadhaarNumber"],
+  ["Email", "email"],
+  ["Address", "address"],
+  ["Photo Content Type", "photoContentType"],
+  ["Yoga Course", "yogaCourse"],
+  ["Registration Date", "registrationDate"],
+  ["Status", "status"],
+  ["Fees Paid", "feesPaid"],
+  ["Created At", "createdAt"],
+  ["Updated At", "updatedAt"],
+];
+
+const escapeCsvCell = (value) => {
+  let cell = value instanceof Date ? value.toISOString() : String(value ?? "");
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(cell)) {
+    cell = `'${cell}`;
+  }
+  return `"${cell.replace(/"/g, '""')}"`;
+};
+
+const exportStudents = async (req, res, next) => {
+  try {
+    const students = await Student.find()
+      .sort({ registrationDate: -1, createdAt: -1 })
+      .lean();
+    const rows = [
+      studentExportFields.map(([label]) => escapeCsvCell(label)).join(","),
+      ...students.map((student) =>
+        studentExportFields
+          .map(([, field]) => escapeCsvCell(student[field]))
+          .join(",")
+      ),
+    ];
+    const filename = `students-${new Date().toISOString().slice(0, 10)}.csv`;
+
+    return res
+      .status(200)
+      .set({
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "private, no-store",
+      })
+      .send(`\uFEFF${rows.join("\r\n")}`);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const createStudent = async (req, res, next) => {
   try {
     const {
@@ -278,6 +332,7 @@ const getDashboardStats = async (req, res, next) => {
 
 module.exports = {
   createStudent,
+  exportStudents,
   getAllStudents,
   getStudentById,
   getStudentPhoto,

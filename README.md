@@ -97,6 +97,7 @@ Yoga Class/
 | `POST` | `/api/students` | Public | Register a new student |
 | `GET` | `/api/students/stats` | Admin JWT | Dashboard metrics & breakdown |
 | `GET` | `/api/students` | Admin JWT | List students (`?search=&status=&page=&limit=`) |
+| `GET` | `/api/students/export` | Admin JWT | Download all student details as an Excel-compatible CSV file |
 | `GET` | `/api/students/:id` | Admin JWT | Get single student record |
 | `PUT` | `/api/students/:id` | Admin JWT | Update student record |
 | `DELETE` | `/api/students/:id` | Admin JWT | Delete student record |

@@ -23,6 +23,13 @@ export const getStudentsRequest = async (params = {}) => {
   return data;
 };
 
+export const exportStudentsRequest = async () => {
+  const { data } = await axiosClient.get("/students/export", {
+    responseType: "blob",
+  });
+  return data;
+};
+
 export const getStudentByIdRequest = async (id) => {
   const { data } = await axiosClient.get(`/students/${id}`);
   return data;
